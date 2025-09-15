@@ -140,8 +140,18 @@ body {
 .main-footer { padding: 2rem 0; text-align: center; font-size: 0.75rem; color: var(--text-subtle); }
 
 /* Fix for the large gauge */
+/* Fix for the large gauge */
+/* In src/App.css */
+
 .gauge-wrapper {
-  max-width: 200px;
+  /* This container defines the maximum size of your gauge */
+  max-width: 200px; /* You can change this value */
   margin: 0 auto;
 }
 
+.gauge-wrapper svg {
+  /* This is the critical part: it makes the SVG inside
+     the wrapper scale to fit the container's width. */
+  width: 100%;
+  height: auto;
+}

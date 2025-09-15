@@ -154,6 +154,7 @@ export default function AgriScoreDashboard() {
   const [cropReco, setCropReco] = useState(null);
   const [disease, setDisease] = useState(null);
   const [history, setHistory] = useState([]);
+  const [sensorHistory, setSensorHistory] = useState([]);
   const [isDarkMode, setIsDarkMode] = useState(
     () => localStorage.getItem("theme") === "dark"
   );
@@ -175,12 +176,29 @@ export default function AgriScoreDashboard() {
       { t: "T-2", temp: 28, humidity: 69, ph: 6.5 },
       { t: "T-1", temp: 29, humidity: 68, ph: 6.6 },
     ]);
+
+    getSensorHistory();
   }, []);
 
   const pushToast = (msg, type = "info") => {
     setToast({ msg, type });
     setTimeout(() => setToast(null), 3000);
   };
+
+  async function getSensorHistory() {
+    try {
+      setBusy(true);
+      const data = await safeFetch(`${BASE_URL}/sensor-data`);
+      setSensorHistory(data);
+      // You could also replace the dummy chart data like this:
+      // setHistory(data);
+      pushToast("Successfully fetched sensor history");
+    } catch (e) {
+      pushToast(`Fetch failed: ${e.message}`, "error");
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function saveSensorData() {
     try {
@@ -360,13 +378,31 @@ export default function AgriScoreDashboard() {
                               dataKey="ph"
                               stroke="#ffc658"
                             />
+
+                            <Line
+                              type="monotone"
+                              dataKey="n"
+                              stroke="#ff7300"
+                            />
+                            <Line
+                              type="monotone"
+                              dataKey="p"
+                              stroke="#387908"
+                            />
+                            <Line
+                              type="monotone"
+                              dataKey="k"
+                              stroke="#0088FE"
+                            />
                           </LineChart>
                         </ResponsiveContainer>
                       </div>
                     </div>
                     <div className="card chart-card">
                       <div className="card-title">AgriScore Gauge</div>
-                      <Gauge value={agriScore} />
+                      <div className="gauge-wrapper">
+                        <Gauge value={agriScore} />
+                      </div>
                     </div>
                   </div>
                 </section>
@@ -467,19 +503,14 @@ export default function AgriScoreDashboard() {
                 </section>
               )}
               {active === "score" && (
-                <section
-                  className="content-section"
-                  style={{
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: "1.5rem",
-                  }}
-                >
+                <section className="charts-grid">
                   <div className="card chart-card">
                     <div className="card-title">
                       AgriScore (based on current IoT inputs)
                     </div>
-                    <Gauge value={agriScore} />
+                    <div className="gauge-wrapper">
+                      <Gauge value={agriScore} />
+                    </div>
                   </div>
                   <div className="card chart-card">
                     <div className="card-title">What affects the score?</div>
